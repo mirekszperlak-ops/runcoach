@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1012">
+<meta name="description" content="RunCoach – Twój osobisty trener biegowy">
+<link rel="manifest" href="manifest.webmanifest">
+<title>RunCoach</title>
+<style>
+:root{--bg:#090e10;--panel:#151d20;--panel2:#1c272a;--line:#263438;--green:#a6f34a;--green2:#7dc92c;--muted:#aab5b8;--white:#f4f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:680px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 16px 96px}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 18px}.brand{display:flex;gap:10px;align-items:center}.logo{font-size:30px;color:var(--green)}.brand strong{font-size:22px;letter-spacing:-.7px}.brand strong span{color:var(--green)}.sub{font-size:12px;color:var(--muted);margin-top:2px}.sync{border:1px solid var(--line);background:var(--panel);color:var(--green);border-radius:14px;padding:10px 12px}
+h1{font-size:27px;margin:12px 0 4px}h2{font-size:19px;margin:24px 0 12px}.muted{color:var(--muted)}.hero{padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#172226,#101719);margin:8px 0 14px}.hero p{margin:5px 0 0;color:var(--muted)}.tag{display:inline-block;color:var(--green);font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:25px;font-weight:750;margin-top:8px}.stat .unit{font-size:13px;color:var(--muted);font-weight:500}.green{color:var(--green)}
+.progress{height:8px;border-radius:20px;background:#344044;overflow:hidden;margin-top:12px}.progress span{display:block;height:100%;background:var(--green);width:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.workout{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.workout:last-child{border:0}.workout b{display:block}.workout small{color:var(--muted)}.distance{font-weight:750;text-align:right}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #3a4b4f;border-radius:16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,14,16,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}nav button{flex:1;max-width:130px;border:0;background:none;color:var(--muted);font-size:11px;padding:5px 2px}nav button span{display:block;font-size:21px;margin-bottom:3px}nav button.active{color:var(--green);font-weight:700}
+.view{display:none}.view.active{display:block}.btn{border:0;background:var(--green);color:#10200a;border-radius:12px;padding:12px 15px;font-weight:750}.btn.secondary{background:#263438;color:var(--white);border:1px solid #3b4b4f}.btn.full{width:100%;margin-top:10px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field select{width:100%;background:#0d1416;border:1px solid #344347;border-radius:11px;color:var(--white);padding:12px}.notice{font-size:12px;color:var(--muted);line-height:1.5;background:#101719;padding:12px;border-radius:12px;margin-top:12px}.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#263438;color:var(--green)}.section-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:600px){.app{padding-top:24px}.grid{gap:14px}.stat{padding:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">🏃</div><div><strong>Run<span>Coach</span></strong><div class="sub">Twój osobisty trener biegowy</div></div></div><button class="sync" onclick="show('profile')">⚙</button></header>
+
+<section id="home" class="view active">
+  <div class="hero"><span class="tag">Twój biegowy pulpit</span><h1>Cześć! 👋</h1><p>Budujemy kondycję krok po kroku. Liczy się regularność.</p></div>
+  <div class="grid">
+    <div class="stat"><div class="label">Dystans w tym tygodniu</div><div class="value" id="weekKm">0.0 <span class="unit">km</span></div></div>
+    <div class="stat"><div class="label">Treningi w tym tygodniu</div><div class="value" id="weekRuns">0</div></div>
+    <div class="stat"><div class="label">Średnie tempo</div><div class="value" id="avgPace">— <span class="unit">/km</span></div></div>
+    <div class="stat"><div class="label">Łącznie biegów</div><div class="value" id="totalRuns">0</div></div>
+  </div>
+  <h2>Cel tygodniowy</h2>
+  <div class="card"><div class="row"><b>Regularność</b><span class="pill" id="goalText">0 / 3 treningi</span></div><div class="progress"><span id="goalBar"></span></div><p class="muted" style="font-size:12px;margin:9px 0 0">Początkowy cel: 3 treningi tygodniowo. Możesz go zmienić w ustawieniach.</p></div>
+  <div class="row"><h2>Ostatnie treningi</h2><button class="btn secondary" onclick="show('history')">Historia →</button></div>
+  <div id="recent"></div>
+</section>
+
+<section id="training" class="view">
+  <span class="tag">Planowanie</span><h1>Trening</h1><p class="muted">Prosty plan na budowanie regularności. Obciążenie dopasujemy po poznaniu Twojej historii.</p>
+  <div class="card"><div class="row"><b>Twój tygodniowy rytm</b><span class="pill">Poziom startowy</span></div>
+    <div class="workout"><div><b>Poniedziałek – odpoczynek</b><small>Regeneracja lub spacer</small></div><span>🌿</span></div>
+    <div class="workout"><div><b>Wtorek – bieg spokojny</b><small>25–35 min, swobodna rozmowa</small></div><span class="green">01</span></div>
+    <div class="workout"><div><b>Czwartek – bieg spokojny</b><small>25–35 min, bez ścigania się</small></div><span class="green">02</span></div>
+    <div class="workout"><div><b>Niedziela – dłuższy spokojny bieg</b><small>35–45 min, komfortowe tempo</small></div><span class="green">03</span></div>
+  </div>
+  <div class="notice">To przykładowy, ostrożny szablon, a nie indywidualna porada treningowa. Przed dopasowaniem planu potrzebujemy Twoich ostatnich treningów, aktualnej formy i dostępnych dni.</div>
+</section>
+
+<section id="history" class="view">
+  <span class="tag">Twoje aktywności</span><h1>Historia treningów</h1>
+  <div class="section-actions"><button class="btn" onclick="document.getElementById('fileInput').click()">＋ Importuj pliki</button><button class="btn secondary" onclick="document.getElementById('manualForm').hidden=!document.getElementById('manualForm').hidden">Dodaj ręcznie</button></div>
+  <input id="fileInput" type="file" accept=".gpx,.tcx,.csv" multiple hidden onchange="importFiles(event)">
+  <div id="manualForm" class="card" hidden style="margin-top:12px">
+    <div class="field"><label>Data</label><input id="mDate" type="date"></div>
+    <div class="field"><label>Dystans (km)</label><input id="mDist" type="number" step=".01" min=".01" placeholder="np. 5.2"></div>
+    <div class="field"><label>Czas (minuty)</label><input id="mTime" type="number" step=".1" min=".1" placeholder="np. 32"></div>
+    <div class="field"><label>Rodzaj treningu</label><select id="mType"><option>Bieg spokojny</option><option>Bieg regeneracyjny</option><option>Tempo</option><option>Interwały</option><option>Długi bieg</option><option>Inny</option></select></div>
+    <button class="btn full" onclick="addManual()">Zapisz trening</button>
+  </div>
+  <div class="notice">Import w tej wersji obsługuje GPX, TCX i prosty CSV. Pliki FIT z Garmina wymagają konwersji do GPX/TCX albo późniejszej integracji serwerowej.</div>
+  <div id="historyList" style="margin-top:14px"></div>
+</section>
+
+<section id="analysis" class="view">
+  <span class="tag">Postępy</span><h1>Analiza</h1>
+  <div class="grid">
+    <div class="stat"><div class="label">Łączny dystans</div><div class="value" id="allKm">0.0 <span class="unit">km</span></div></div>
+    <div class="stat"><div class="label">Średni dystans</div><div class="value" id="avgDist">— <span class="unit">km</span></div></div>
+  </div>
+  <h2>Ostatnie 7 dni</h2><div class="card" id="weeklyChart" style="display:flex;align-items:end;gap:8px;height:150px;padding:15px"></div>
+  <div class="notice">Wykres i statystyki zaczną odzwierciedlać Twoje wyniki po dodaniu lub zaimportowaniu aktywności.</div>
+</section>
+
+<section id="profile" class="view">
+  <span class="tag">Ustawienia</span><h1>Profil</h1>
+  <div class="card">
+    <div class="row"><b>Urządzenie</b><span class="pill">Garmin Forerunner 965</span></div>
+    <div class="workout"><div><b>Garmin Connect</b><small>Integracja do skonfigurowania</small></div><span>⌚</span></div>
+    <div class="workout"><div><b>Strava</b><small>Połączenie OAuth do skonfigurowania</small></div><span>🔗</span></div>
+    <div class="notice">Bezpieczne połączenie z Garminem i Stravą wymaga konfiguracji serwera, kluczy API oraz zgody na dostęp do kont. Nie wpisuj tutaj haseł do tych usług.</div>
+  </div>
+  <h2>Twoje ustawienia</h2>
+  <div class="card">
+    <div class="field"><label>Cel treningowy w tygodniu</label><select id="goalSelect" onchange="saveGoal()"><option value="2">2 treningi</option><option value="3" selected>3 treningi</option><option value="4">4 treningi</option><option value="5">5 treningów</option></select></div>
+    <div class="field"><label>Jednostki</label><input value="Kilometry · min/km · bpm" disabled></div>
+    <button class="btn secondary full" onclick="exportData()">Eksportuj kopię danych (JSON)</button>
+    <button class="btn secondary full" onclick="clearData()">Usuń lokalne dane</button>
+  </div>
+  <p class="muted" style="font-size:12px">Wersja prototypowa: dane są przechowywane lokalnie w tej przeglądarce na urządzeniu.</p>
+</section>
+</div>
+<nav>
+<button class="active" data-view="home" onclick="show('home')"><span>⌂</span>Start</button>
+<button data-view="training" onclick="show('training')"><span>▦</span>Trening</button>
+<button data-view="analysis" onclick="show('analysis')"><span>▥</span>Analiza</button>
+<button data-view="history" onclick="show('history')"><span>↗</span>Historia</button>
+<button data-view="profile" onclick="show('profile')"><span>♙</span>Profil</button>
+</nav>
+<script>
+const KEY='runcoach.activities.v1', GOAL='runcoach.goal.v1';
+let activities=JSON.parse(localStorage.getItem(KEY)||'[]'), goal=Number(localStorage.getItem(GOAL)||3);
+document.getElementById('goalSelect').value=String(goal);
+function save(){localStorage.setItem(KEY,JSON.stringify(activities));render()}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));}
+function weekStart(){let d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function pace(a){if(!a.distance||!a.duration)return '—';let s=a.duration*60/a.distance;return `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;}
+function fmtDate(s){return new Date(s+'T12:00:00').toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function item(a){return `<div class="workout"><div><b>${a.type||'Bieg'}</b><small>${fmtDate(a.date)} · ${a.duration? a.duration.toFixed(1)+' min':''}</small></div><div class="distance">${a.distance.toFixed(2)} km<br><small>${pace(a)} /km</small></div></div>`}
+function render(){
+ const ws=weekStart(), week=activities.filter(a=>new Date(a.date+'T12:00:00')>=ws), km=week.reduce((s,a)=>s+a.distance,0);
+ const total=activities.reduce((s,a)=>s+a.distance,0), mins=week.reduce((s,a)=>s+a.duration,0);
+ document.getElementById('weekKm').innerHTML=km.toFixed(1)+' <span class="unit">km</span>';
+ document.getElementById('weekRuns').textContent=week.length;document.getElementById('totalRuns').textContent=activities.length;
+ document.getElementById('avgPace').innerHTML=(km&&mins?(()=>{let p=mins*60/km;return Math.floor(p/60)+':'+String(Math.round(p%60)).padStart(2,'0')})():'—')+' <span class="unit">/km</span>';
+ document.getElementById('goalText').textContent=`${week.length} / ${goal} treningi`;document.getElementById('goalBar').style.width=Math.min(100,week.length/goal*100)+'%';
+ document.getElementById('recent').innerHTML=activities.length?activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3).map(item).join(''):'<div class="empty">Nie ma jeszcze treningów. Zaimportuj historię lub dodaj pierwszy bieg.</div>';
+ document.getElementById('historyList').innerHTML=activities.length?activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(item).join(''):'<div class="empty">Twoja historia biegowa pojawi się tutaj.</div>';
+ document.getElementById('allKm').innerHTML=total.toFixed(1)+' <span class="unit">km</span>';
+ document.getElementById('avgDist').innerHTML=(activities.length?(total/activities.length).toFixed(1):'—')+' <span class="unit">km</span>';
+ let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=d.toISOString().slice(0,10);days.push({key,label:d.toLocaleDateString('pl-PL',{weekday:'short'}),v:activities.filter(a=>a.date===key).reduce((s,a)=>s+a.distance,0)})}
+ let max=Math.max(1,...days.map(x=>x.v));document.getElementById('weeklyChart').innerHTML=days.map(x=>`<div style="flex:1;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:end;gap:5px"><small style="font-size:10px;color:var(--muted)">${x.v?x.v.toFixed(1):''}</small><div style="height:${Math.max(3,x.v/max*85)}px;background:var(--green);border-radius:6px 6px 2px 2px"></div><small style="font-size:10px;color:var(--muted)">${x.label}</small></div>`).join('');
+}
+function addManual(){let date=document.getElementById('mDate').value, distance=Number(document.getElementById('mDist').value),duration=Number(document.getElementById('mTime').value),type=document.getElementById('mType').value;if(!date||distance<=0||duration<=0){alert('Uzupełnij datę, dystans i czas.');return}activities.push({id:crypto.randomUUID(),date,distance,duration,type});save();document.getElementById('manualForm').hidden=true;show('history')}
+function saveGoal(){goal=Number(document.getElementById('goalSelect').value);localStorage.setItem(GOAL,goal);render()}
+function importFiles(e){[...e.target.files].forEach(file=>{let r=new FileReader();r.onload=()=>{try{let t=String(r.result), ext=file.name.split('.').pop().toLowerCase(), found=[];
+if(ext==='gpx'||ext==='tcx'){let xml=new DOMParser().parseFromString(t,'text/xml');if(ext==='gpx'){let pts=[...xml.querySelectorAll('trkpt')];let dist=0;for(let i=1;i<pts.length;i++){let rad=x=>x*Math.PI/180,lat1=rad(+pts[i-1].getAttribute('lat')),lat2=rad(+pts[i].getAttribute('lat')),dlat=lat2-lat1,dlon=rad(+pts[i].getAttribute('lon')- +pts[i-1].getAttribute('lon')),h=Math.sin(dlat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dlon/2)**2;dist+=6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}let times=[...xml.querySelectorAll('trkpt time')].map(x=>new Date(x.textContent).getTime()).filter(Number.isFinite);if(dist>0)found.push({date:times.length?new Date(Math.min(...times)).toISOString().slice(0,10):new Date().toISOString().slice(0,10),distance:dist/1000,duration:times.length>1?(Math.max(...times)-Math.min(...times))/60000:0,type:'Bieg (GPX)'})}
+else{let laps=[...xml.getElementsByTagNameNS('*','Lap')];for(let l of laps){let d=Number(l.getAttribute('StartTime')?1:0),dist=Number(l.getElementsByTagNameNS('*','DistanceMeters')[0]?.textContent||0),sec=Number(l.getElementsByTagNameNS('*','TotalTimeSeconds')[0]?.textContent||0);if(dist>0)found.push({date:(l.getAttribute('StartTime')||new Date().toISOString()).slice(0,10),distance:dist/1000,duration:sec/60,type:'Bieg (TCX)'})}}}
+else if(ext==='csv'){let lines=t.trim().split(/\r?\n/);let head=lines.shift().split(',').map(x=>x.trim().toLowerCase());for(let line of lines){let c=line.split(','),o={};head.forEach((h,i)=>o[h]=(c[i]||'').trim());let date=o.date||o.start_date||o.data,dist=Number(o.distance||o.distance_km||o.dystans),dur=Number(o.duration_minutes||o.duration||o.time_minutes||o.czas);if(date&&dist>0)found.push({date:date.slice(0,10),distance:dist,duration:dur||0,type:o.type||'Bieg (CSV)'})}}
+activities.push(...found);save();alert(`Zaimportowano ${found.length} aktywności z pliku ${file.name}.`)}catch(err){alert('Nie udało się odczytać pliku '+file.name)}};r.readAsText(file)});e.target.value=''}
+function exportData(){let blob=new Blob([JSON.stringify({activities,goal},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='runcoach-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function clearData(){if(confirm('Czy na pewno usunąć wszystkie lokalne treningi?')){activities=[];save()}}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

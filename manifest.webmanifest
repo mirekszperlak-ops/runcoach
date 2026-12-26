@@ -1,0 +1,10 @@
+{
+  "name": "RunCoach – Twój osobisty trener biegowy",
+  "short_name": "RunCoach",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090e10",
+  "theme_color": "#0b1012",
+  "lang": "pl",
+  "icons": []
+}
